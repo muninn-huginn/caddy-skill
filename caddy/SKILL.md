@@ -102,6 +102,23 @@ Delete then re-add with new port.
 | Port 80 denied | `sudo caddy start` |
 | Route exists | Ask to update or pick different name |
 
+## Statusline Integration
+
+After the first proxy is registered in a session, offer to set up a Claude Code statusline that shows active proxies. Use `/statusline` to configure it with this script:
+
+```bash
+#!/bin/bash
+input=$(cat)
+PROXIES=$(curl -sf http://localhost:2019/config/apps/http/servers/local_proxies/routes 2>/dev/null \
+  | jq -r '.[].match[0].host[0] // empty' 2>/dev/null \
+  | paste -sd ',' - | sed 's/,/, /g')
+if [ -n "$PROXIES" ]; then
+  echo "Proxies: $PROXIES"
+fi
+```
+
+This displays active proxy hostnames (e.g., `Proxies: myapp.localhost, api.localhost`) in the Claude Code status bar. Only offer this once per session — if the user declines, don't ask again.
+
 ## Platform Notes
 
 - **macOS**: `*.localhost` resolves to 127.0.0.1 automatically
